@@ -1,7 +1,10 @@
 namespace :epi_deploy do
   task :symlink_customer_configs do
-    on release_roles :all  do
-      customer_settings_file = "config/customers/customer_settings/#{fetch(:current_customer)}.yml"
+    customer = fetch(:current_customer)
+    next if customer.to_s.empty?
+
+    on release_roles :all do
+      customer_settings_file = "config/customers/customer_settings/#{customer}.yml"
       customer_settings_path = release_path.join(customer_settings_file)
       if test("[ -f '#{customer_settings_path}' ]")
         execute :ln, "-s", customer_settings_path, release_path.join("config/customer_settings.yml")
